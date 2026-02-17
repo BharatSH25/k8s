@@ -1,0 +1,58 @@
+services:
+  service1:
+    build: ./service1
+    container_name: service1
+    ports:
+      - "8001:8000"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - REDIS_CHANNEL=demo.events
+    depends_on:
+      - redis
+      - service2
+      - service3
+
+  service2:
+    build: ./service2
+    container_name: service2
+    ports:
+      - "8002:8000"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - REDIS_CHANNEL=demo.events
+      - POSTGRES_DSN=postgresql://app_user:app_pass@postgres:5432/app_db
+    depends_on:
+      - redis
+      - postgres
+
+  service3:
+    build: ./service3
+    container_name: service3
+    ports:
+      - "8003:8000"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - REDIS_CHANNEL=demo.events
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres
+    environment:
+      - POSTGRES_DB=app_db
+      - POSTGRES_USER=app_user
+      - POSTGRES_PASSWORD=app_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
